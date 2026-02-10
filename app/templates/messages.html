@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Riwayat Pesan WhatsApp - DPRD Makassar{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-whatsapp"></i> Riwayat Pesan WhatsApp</h2>
+
+<div class="card">
+    <div class="card-body">
+        {% if messages %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Waktu Kirim</th>
+                        <th>Nomor Tujuan</th>
+                        <th>Anggota Dewan</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for msg in messages %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ msg.sent_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                        <td>{{ msg.phone_number }}</td>
+                        <td>{{ msg.travel.member.name }}</td>
+                        <td>
+                            {% if msg.status == 'sent' %}
+                                <span class="badge bg-success">Terkirim</span>
+                            {% elif msg.status == 'simulated' %}
+                                <span class="badge bg-info">Simulasi</span>
+                            {% elif msg.status == 'failed' %}
+                                <span class="badge bg-danger">Gagal</span>
+                            {% else %}
+                                <span class="badge bg-warning">{{ msg.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#messageModal{{ msg.id }}">
+                                <i class="bi bi-eye"></i> Lihat
+                            </button>
+                        </td>
+                    </tr>
+                    
+                    <!-- Modal for message content -->
+                    <div class="modal fade" id="messageModal{{ msg.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Detail Pesan WhatsApp</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <strong>Nomor Tujuan:</strong> {{ msg.phone_number }}
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Status:</strong> 
+                                        {% if msg.status == 'sent' %}
+                                            <span class="badge bg-success">Terkirim</span>
+                                        {% elif msg.status == 'simulated' %}
+                                            <span class="badge bg-info">Simulasi</span>
+                                        {% elif msg.status == 'failed' %}
+                                            <span class="badge bg-danger">Gagal</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">{{ msg.status }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Isi Pesan:</strong>
+                                        <pre class="bg-light p-3 rounded mt-2">{{ msg.message_content }}</pre>
+                                    </div>
+                                    {% if msg.response %}
+                                    <div class="mb-3">
+                                        <strong>Response dari API:</strong>
+                                        <pre class="bg-light p-3 rounded mt-2">{{ msg.response }}</pre>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">Belum ada riwayat pesan WhatsApp.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

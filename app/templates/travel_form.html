@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Input Perjalanan Dinas - DPRD Makassar{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-plus-circle"></i> Input Perjalanan Dinas Baru</h2>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="mb-3">Data Anggota Dewan</h5>
+                    
+                    <div class="mb-3">
+                        <label for="member_name" class="form-label">Nama Anggota Dewan <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="member_name" name="member_name" required 
+                               list="membersList" placeholder="Masukkan nama anggota dewan">
+                        <datalist id="membersList">
+                            {% for member in members %}
+                            <option value="{{ member.name }}" data-phone="{{ member.phone_number }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone_number" class="form-label">Nomor WhatsApp <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="phone_number" name="phone_number" required
+                               placeholder="Contoh: 081234567890 atau 6281234567890">
+                        <small class="form-text text-muted">Format: 08xxx atau 628xxx</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h5 class="mb-3">Data Perjalanan Dinas</h5>
+                    
+                    <div class="mb-3">
+                        <label for="destination" class="form-label">Tujuan <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="destination" name="destination" required
+                               placeholder="Contoh: Jakarta">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="departure_date" class="form-label">Tanggal Berangkat <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="departure_date" name="departure_date" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="return_date" class="form-label">Tanggal Kembali <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="return_date" name="return_date" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="total_amount" class="form-label">Total Dana Ditransfer <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="total_amount" name="total_amount" required
+                               placeholder="Contoh: 10000000" step="0.01">
+                        <small class="form-text text-muted">Masukkan angka tanpa titik/koma</small>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <h5 class="mb-3">Upload Rincian Biaya (Excel)</h5>
+            
+            <div class="mb-3">
+                <label for="excel_file" class="form-label">File Excel <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" id="excel_file" name="excel_file" required accept=".xlsx,.xls">
+                <small class="form-text text-muted">
+                    Format file: .xlsx atau .xls. File harus memiliki kolom "Jenis Biaya" dan "Jumlah"
+                </small>
+            </div>
+
+            <div class="alert alert-info">
+                <strong><i class="bi bi-info-circle"></i> Informasi:</strong>
+                <ul class="mb-0">
+                    <li>Setelah data disimpan, sistem akan otomatis mengirim pesan WhatsApp ke anggota dewan</li>
+                    <li>Pastikan nomor WhatsApp yang diinput benar dan aktif</li>
+                    <li>File Excel harus berisi rincian biaya dengan format yang sesuai</li>
+                </ul>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Kembali
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Simpan & Kirim WhatsApp
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-fill phone number when selecting existing member
+    document.getElementById('member_name').addEventListener('input', function(e) {
+        const input = e.target.value;
+        const options = document.querySelectorAll('#membersList option');
+        
+        options.forEach(option => {
+            if (option.value === input) {
+                const phone = option.getAttribute('data-phone');
+                if (phone) {
+                    document.getElementById('phone_number').value = phone;
+                }
+            }
+        });
+    });
+
+    // Validate departure and return dates
+    document.getElementById('return_date').addEventListener('change', function() {
+        const departureDate = document.getElementById('departure_date').value;
+        const returnDate = this.value;
+        
+        if (departureDate && returnDate && returnDate < departureDate) {
+            alert('Tanggal kembali tidak boleh lebih awal dari tanggal berangkat!');
+            this.value = '';
+        }
+    });
+</script>
+{% endblock %}

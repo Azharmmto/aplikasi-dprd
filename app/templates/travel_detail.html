@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Detail Perjalanan Dinas - DPRD Makassar{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-file-text"></i> Detail Perjalanan Dinas</h2>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Kembali
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person"></i> Informasi Anggota Dewan</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td width="40%"><strong>Nama</strong></td>
+                        <td>: {{ travel.member.name }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nomor WhatsApp</strong></td>
+                        <td>: {{ travel.member.phone_number }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-airplane"></i> Informasi Perjalanan</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td width="40%"><strong>Tujuan</strong></td>
+                        <td>: {{ travel.destination }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tanggal Berangkat</strong></td>
+                        <td>: {{ travel.departure_date.strftime('%d %B %Y') }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tanggal Kembali</strong></td>
+                        <td>: {{ travel.return_date.strftime('%d %B %Y') }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Status</strong></td>
+                        <td>: 
+                            {% if travel.status == 'sent' %}
+                                <span class="badge bg-success">Terkirim</span>
+                            {% elif travel.status == 'failed' %}
+                                <span class="badge bg-danger">Gagal</span>
+                            {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-cash-stack"></i> Rincian Biaya</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Jenis Biaya</th>
+                        <th class="text-end">Jumlah</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in travel.expenses %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ expense.expense_type }}</td>
+                        <td class="text-end">{{ format_currency(expense.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-primary">
+                        <td colspan="2"><strong>TOTAL DANA DITRANSFER</strong></td>
+                        <td class="text-end"><strong>{{ format_currency(travel.total_amount) }}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header bg-warning">
+        <h5 class="mb-0"><i class="bi bi-whatsapp"></i> Riwayat Pesan WhatsApp</h5>
+    </div>
+    <div class="card-body">
+        {% if travel.messages %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Waktu Kirim</th>
+                        <th>Nomor Tujuan</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for msg in travel.messages %}
+                    <tr>
+                        <td>{{ msg.sent_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                        <td>{{ msg.phone_number }}</td>
+                        <td>
+                            {% if msg.status == 'sent' %}
+                                <span class="badge bg-success">Terkirim</span>
+                            {% elif msg.status == 'simulated' %}
+                                <span class="badge bg-info">Simulasi</span>
+                            {% elif msg.status == 'failed' %}
+                                <span class="badge bg-danger">Gagal</span>
+                            {% else %}
+                                <span class="badge bg-warning">{{ msg.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#messageModal{{ msg.id }}">
+                                <i class="bi bi-eye"></i> Lihat Pesan
+                            </button>
+                        </td>
+                    </tr>
+                    
+                    <!-- Modal for message content -->
+                    <div class="modal fade" id="messageModal{{ msg.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Isi Pesan WhatsApp</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <pre class="bg-light p-3 rounded">{{ msg.message_content }}</pre>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">Belum ada pesan terkirim.</p>
+        {% endif %}
+
+        <div class="mt-3">
+            <a href="{{ url_for('main.resend_whatsapp', travel_id=travel.id) }}" class="btn btn-warning">
+                <i class="bi bi-arrow-repeat"></i> Kirim Ulang WhatsApp
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
